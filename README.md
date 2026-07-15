@@ -238,3 +238,4 @@ MIT License — see [LICENSE](LICENSE) for details.
 ---
 
 *Built with ❤️ using IBM Granite on watsonx.ai*
+"# NutriWise-AI" 
