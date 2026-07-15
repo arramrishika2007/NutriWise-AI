@@ -1,0 +1,258 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+  <!-- ── Hero ──────────────────────────────────────────────────────────── -->
+  <div class="nw-hero rounded-4 p-4 p-lg-5 mb-4 animate-fade-in">
+    <div class="row align-items-center g-4">
+      <div class="col-lg-7">
+        <h1 class="display-5 fw-bold mb-2">
+          Welcome to <span class="text-success">NutriWise AI</span> 🥗
+        </h1>
+        <p class="lead text-muted mb-4">
+          Your intelligent nutrition companion powered by IBM Granite AI.
+          Get personalised Indian meal plans, track calories, and achieve your health goals.
+        </p>
+        <div class="d-flex flex-wrap gap-2">
+          <a href="{{ url_for('chat_page') }}" class="btn btn-success btn-lg rounded-pill px-4">
+            <i class="bi bi-chat-dots me-2"></i>Chat with AI
+          </a>
+          <a href="{{ url_for('meal_planner_page') }}" class="btn btn-outline-success btn-lg rounded-pill px-4">
+            <i class="bi bi-calendar-week me-2"></i>Plan My Meals
+          </a>
+        </div>
+      </div>
+      <div class="col-lg-5 text-center d-none d-lg-block">
+        <div class="nw-hero-illustration">
+          <div class="nw-food-wheel">
+            <span class="food-emoji" style="--i:0">🥗</span>
+            <span class="food-emoji" style="--i:1">🍱</span>
+            <span class="food-emoji" style="--i:2">🥛</span>
+            <span class="food-emoji" style="--i:3">🫐</span>
+            <span class="food-emoji" style="--i:4">🥦</span>
+            <span class="food-emoji" style="--i:5">🍋</span>
+            <span class="food-emoji center">🤖</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── Quick Stats ────────────────────────────────────────────────────── -->
+  <div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+      <div class="nw-stat-card card border-0 h-100 animate-fade-in" style="--delay:.05s">
+        <div class="card-body text-center p-3">
+          <div class="nw-stat-icon bg-success-subtle text-success mb-2">
+            <i class="bi bi-people-fill fs-4"></i>
+          </div>
+          <h3 class="fw-bold mb-0" id="statFamilyCount">{{ family_profiles|length }}</h3>
+          <small class="text-muted">Family Members</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="nw-stat-card card border-0 h-100 animate-fade-in" style="--delay:.1s">
+        <div class="card-body text-center p-3">
+          <div class="nw-stat-icon bg-info-subtle text-info mb-2">
+            <i class="bi bi-droplet-fill fs-4"></i>
+          </div>
+          <h3 class="fw-bold mb-0" id="statWaterGlasses">{{ water_log.glasses }}</h3>
+          <small class="text-muted">Glasses Today</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="nw-stat-card card border-0 h-100 animate-fade-in" style="--delay:.15s">
+        <div class="card-body text-center p-3">
+          <div class="nw-stat-icon bg-warning-subtle text-warning mb-2">
+            <i class="bi bi-chat-dots-fill fs-4"></i>
+          </div>
+          <h3 class="fw-bold mb-0">{{ (chat_history|length / 2)|int }}</h3>
+          <small class="text-muted">Conversations</small>
+        </div>
+      </div>
+    </div>
+    <div class="col-6 col-lg-3">
+      <div class="nw-stat-card card border-0 h-100 animate-fade-in" style="--delay:.2s">
+        <div class="card-body text-center p-3">
+          <div class="nw-stat-icon bg-primary-subtle text-primary mb-2">
+            <i class="bi bi-cpu-fill fs-4"></i>
+          </div>
+          <h3 class="fw-bold mb-0" style="font-size:1rem;">Granite</h3>
+          <small class="text-muted">AI Model</small>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- ── Water Tracker ────────────────────────────────────────────────── -->
+    <div class="col-lg-4">
+      <div class="card border-0 nw-card h-100 animate-fade-in" style="--delay:.25s">
+        <div class="card-header bg-transparent border-0 pb-0 pt-3 px-4">
+          <h5 class="fw-semibold mb-0">
+            <i class="bi bi-droplet-fill text-info me-2"></i>Water Intake Tracker
+          </h5>
+          <small class="text-muted" id="waterDate"></small>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <!-- Progress ring -->
+          <div class="text-center my-3">
+            <div class="nw-water-ring position-relative d-inline-flex align-items-center justify-content-center">
+              <canvas id="waterRingChart" width="140" height="140"></canvas>
+              <div class="position-absolute text-center">
+                <div class="fw-bold fs-3 text-info" id="waterCount">{{ water_log.glasses }}</div>
+                <div class="text-muted small">/ <span id="waterTarget">{{ water_log.target }}</span></div>
+              </div>
+            </div>
+          </div>
+          <p class="text-center text-muted small mb-3">
+            <span id="waterGlasses">{{ water_log.glasses }}</span> of
+            <span id="waterTargetText">{{ water_log.target }}</span> glasses
+          </p>
+          <!-- Glasses grid -->
+          <div class="d-flex flex-wrap justify-content-center gap-2 mb-3" id="waterGlassGrid">
+          </div>
+          <!-- Controls -->
+          <div class="d-flex justify-content-center gap-2">
+            <button class="btn btn-sm btn-outline-danger rounded-pill" onclick="updateWater('remove')">
+              <i class="bi bi-dash-circle"></i>
+            </button>
+            <button class="btn btn-success rounded-pill px-3" onclick="updateWater('add')">
+              <i class="bi bi-plus-circle me-1"></i>Add Glass
+            </button>
+            <button class="btn btn-sm btn-outline-secondary rounded-pill" onclick="updateWater('reset')">
+              <i class="bi bi-arrow-counterclockwise"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Nutrition Dashboard Chart ───────────────────────────────────── -->
+    <div class="col-lg-8">
+      <div class="card border-0 nw-card h-100 animate-fade-in" style="--delay:.3s">
+        <div class="card-header bg-transparent border-0 pb-0 pt-3 px-4">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="fw-semibold mb-0">
+              <i class="bi bi-bar-chart-fill text-success me-2"></i>Nutrition Dashboard
+            </h5>
+            <div class="btn-group btn-group-sm" role="group">
+              <button type="button" class="btn btn-outline-success active" onclick="showChart('macro')">Macros</button>
+              <button type="button" class="btn btn-outline-success" onclick="showChart('meal')">Meals</button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body px-4 pb-4">
+          <div id="chartMacro">
+            <canvas id="macroChart" height="220"></canvas>
+          </div>
+          <div id="chartMeal" class="d-none">
+            <canvas id="mealChart" height="220"></canvas>
+          </div>
+          <!-- Quick calorie form -->
+          <div class="mt-3 p-3 bg-body-secondary rounded-3">
+            <h6 class="fw-semibold mb-2 small text-muted text-uppercase">Quick Calorie Estimator</h6>
+            <div class="row g-2">
+              <div class="col-4">
+                <input type="number" class="form-control form-control-sm" placeholder="Weight (kg)" id="qWeight">
+              </div>
+              <div class="col-4">
+                <input type="number" class="form-control form-control-sm" placeholder="Height (cm)" id="qHeight">
+              </div>
+              <div class="col-4">
+                <button class="btn btn-sm btn-success w-100" onclick="quickCalorie()">Calculate</button>
+              </div>
+            </div>
+            <div id="quickCalResult" class="mt-2"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Feature Cards ────────────────────────────────────────────────── -->
+    <div class="col-12">
+      <h5 class="fw-semibold mb-3">
+        <i class="bi bi-grid me-2 text-success"></i>Features
+      </h5>
+      <div class="row g-3">
+        {% set features = [
+          ("bi-chat-dots-fill", "text-success", "bg-success-subtle", "AI Nutrition Chat", "Chat with IBM Granite AI for personalised nutrition advice, recipe ideas, and diet guidance.", "chat_page"),
+          ("bi-calendar-week", "text-primary", "bg-primary-subtle", "Weekly Meal Planner", "Generate 7-day Indian meal plans tailored to your goals, dietary preferences, and health conditions.", "meal_planner_page"),
+          ("bi-calculator", "text-warning", "bg-warning-subtle", "BMI & Calorie Calc", "Calculate your BMI, daily calorie needs, and macro targets based on your personal profile.", "calculators_page"),
+          ("bi-people-fill", "text-info", "bg-info-subtle", "Family Profiles", "Manage multiple family members with individual diet preferences, health goals, and medical conditions.", "family_page"),
+          ("bi-arrow-left-right", "text-danger", "bg-danger-subtle", "Food Substitutions", "Discover healthier Indian alternatives to common ingredients without sacrificing taste.", "substitutions_page"),
+          ("bi-heart-pulse-fill", "text-success", "bg-success-subtle", "Diet Recommendations", "Get evidence-based dietary guidance for Diabetes, PCOS, Hypertension, and Heart Health.", "chat_page"),
+        ] %}
+        {% for icon, color, bg, title, desc, route in features %}
+        <div class="col-md-6 col-lg-4">
+          <a href="{{ url_for(route) }}" class="text-decoration-none">
+            <div class="card border-0 nw-feature-card h-100 animate-fade-in">
+              <div class="card-body p-4">
+                <div class="nw-feature-icon {{ bg }} {{ color }} mb-3">
+                  <i class="bi {{ icon }} fs-4"></i>
+                </div>
+                <h6 class="fw-semibold mb-1">{{ title }}</h6>
+                <p class="text-muted small mb-0">{{ desc }}</p>
+              </div>
+            </div>
+          </a>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+
+    <!-- ── Quick Diet Conditions ────────────────────────────────────────── -->
+    <div class="col-12">
+      <div class="card border-0 nw-card animate-fade-in">
+        <div class="card-body p-4">
+          <h5 class="fw-semibold mb-3">
+            <i class="bi bi-activity text-danger me-2"></i>Diet Recommendations by Condition
+          </h5>
+          <div class="d-flex flex-wrap gap-2">
+            {% for cond in ["Diabetes", "Hypertension", "PCOS", "Weight Loss", "Weight Gain", "Heart Health", "Thyroid", "Anemia", "IBS", "Pregnancy"] %}
+            <button class="btn btn-sm btn-outline-success rounded-pill"
+                    onclick="getDietRec('{{ cond }}')">
+              {{ cond }}
+            </button>
+            {% endfor %}
+          </div>
+          <div id="dietRecResult" class="mt-3"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Diet Rec Modal -->
+<div class="modal fade" id="dietRecModal" tabindex="-1">
+  <div class="modal-dialog modal-lg modal-dialog-scrollable">
+    <div class="modal-content border-0 nw-modal">
+      <div class="modal-header border-0">
+        <h5 class="modal-title fw-semibold" id="dietRecModalTitle">
+          <i class="bi bi-heart-pulse me-2 text-success"></i>Diet Recommendation
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      </div>
+      <div class="modal-body px-4">
+        <div id="dietRecModalBody" class="nw-markdown-content"></div>
+      </div>
+      <div class="modal-footer border-0">
+        <button class="btn btn-success rounded-pill" onclick="downloadDietRec()">
+          <i class="bi bi-download me-1"></i>Download PDF
+        </button>
+        <button type="button" class="btn btn-outline-secondary rounded-pill" data-bs-dismiss="modal">Close</button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+{% endblock %}

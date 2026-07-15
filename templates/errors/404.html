@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block title %}404 – Page Not Found{% endblock %}
+{% block content %}
+<div class="container-xl py-5 text-center">
+  <div class="py-5">
+    <div style="font-size:5rem">🥗</div>
+    <h1 class="display-4 fw-bold text-muted mt-3">404</h1>
+    <h4 class="fw-semibold mb-2">Page Not Found</h4>
+    <p class="text-muted mb-4">This page seems to have disappeared like that last piece of paneer.</p>
+    <a href="{{ url_for('index') }}" class="btn btn-success rounded-pill px-4">
+      <i class="bi bi-house me-2"></i>Back to Dashboard
+    </a>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,242 @@
+{% extends "base.html" %}
+{% block title %}Calculators – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+  <div class="mb-4 animate-fade-in">
+    <h2 class="fw-bold mb-1">
+      <i class="bi bi-calculator text-success me-2"></i>Health Calculators
+    </h2>
+    <p class="text-muted mb-0">BMI, daily calorie needs, and water intake — all in one place</p>
+  </div>
+
+  <!-- ── Tab navigation ──────────────────────────────────────────────── -->
+  <ul class="nav nav-pills mb-4 gap-2 animate-fade-in" id="calcTabs" style="--delay:.05s">
+    <li class="nav-item">
+      <button class="nav-link active rounded-pill" data-bs-toggle="pill"
+              data-bs-target="#bmiTab">
+        <i class="bi bi-person-fill me-1"></i>BMI
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link rounded-pill" data-bs-toggle="pill"
+              data-bs-target="#calorieTab">
+        <i class="bi bi-fire me-1"></i>Calories
+      </button>
+    </li>
+    <li class="nav-item">
+      <button class="nav-link rounded-pill" data-bs-toggle="pill"
+              data-bs-target="#waterTab">
+        <i class="bi bi-droplet me-1"></i>Water Intake
+      </button>
+    </li>
+  </ul>
+
+  <div class="tab-content">
+
+    <!-- ── BMI Tab ─────────────────────────────────────────────────────── -->
+    <div class="tab-pane fade show active" id="bmiTab">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="card border-0 nw-card animate-fade-in">
+            <div class="card-body p-4">
+              <h5 class="fw-semibold mb-4">
+                <i class="bi bi-person-bounding-box text-success me-2"></i>BMI Calculator
+              </h5>
+              <div class="mb-3">
+                <label class="form-label fw-medium small">Weight</label>
+                <div class="input-group">
+                  <input type="number" class="form-control" id="bmiWeight"
+                         placeholder="65" min="1" max="500" />
+                  <span class="input-group-text">kg</span>
+                </div>
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-medium small">Height</label>
+                <div class="input-group">
+                  <input type="number" class="form-control" id="bmiHeight"
+                         placeholder="165" min="50" max="300" />
+                  <span class="input-group-text">cm</span>
+                </div>
+              </div>
+              <button class="btn btn-success w-100 rounded-pill fw-semibold"
+                      onclick="calcBMI()">
+                <i class="bi bi-calculator me-2"></i>Calculate BMI
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="card border-0 nw-card animate-fade-in" style="--delay:.1s" id="bmiResult" style="display:none">
+            <div class="card-body p-4">
+              <h5 class="fw-semibold mb-3">Your BMI Result</h5>
+              <div id="bmiResultContent" class="text-center">
+                <div class="nw-bmi-display mb-3">
+                  <div class="nw-bmi-value" id="bmiValue">--</div>
+                  <div class="badge fs-6 rounded-pill mt-2" id="bmiCategory">–</div>
+                </div>
+                <div class="nw-bmi-scale mb-4">
+                  <canvas id="bmiGaugeChart" height="120"></canvas>
+                </div>
+                <div class="alert text-start" id="bmiAdvice"></div>
+                <div class="card bg-body-secondary border-0 p-3 text-start mt-3">
+                  <h6 class="small fw-semibold mb-2">
+                    <i class="bi bi-cpu text-success me-1"></i>AI Tip
+                  </h6>
+                  <p class="small mb-0" id="bmiAiTip">–</p>
+                </div>
+              </div>
+            </div>
+          </div>
+          <!-- BMI scale legend -->
+          <div class="card border-0 nw-card mt-3 animate-fade-in" style="--delay:.15s">
+            <div class="card-body p-4">
+              <h6 class="fw-semibold mb-3 small text-muted text-uppercase">BMI Categories</h6>
+              <div class="nw-bmi-legend">
+                <div class="nw-bmi-legend-item">
+                  <span class="nw-legend-dot bg-info"></span>
+                  <span>&lt; 18.5 — Underweight</span>
+                </div>
+                <div class="nw-bmi-legend-item">
+                  <span class="nw-legend-dot bg-success"></span>
+                  <span>18.5 – 24.9 — Normal Weight</span>
+                </div>
+                <div class="nw-bmi-legend-item">
+                  <span class="nw-legend-dot bg-warning"></span>
+                  <span>25.0 – 29.9 — Overweight</span>
+                </div>
+                <div class="nw-bmi-legend-item">
+                  <span class="nw-legend-dot bg-danger"></span>
+                  <span>≥ 30.0 — Obese</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Calorie Tab ─────────────────────────────────────────────────── -->
+    <div class="tab-pane fade" id="calorieTab">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="card border-0 nw-card animate-fade-in">
+            <div class="card-body p-4">
+              <h5 class="fw-semibold mb-4">
+                <i class="bi bi-fire text-warning me-2"></i>Daily Calorie Calculator
+              </h5>
+              <div class="row g-3 mb-3">
+                <div class="col-6">
+                  <label class="form-label fw-medium small">Weight (kg)</label>
+                  <input type="number" class="form-control" id="calWeight" placeholder="65" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-medium small">Height (cm)</label>
+                  <input type="number" class="form-control" id="calHeight" placeholder="165" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-medium small">Age (years)</label>
+                  <input type="number" class="form-control" id="calAge" placeholder="30" />
+                </div>
+                <div class="col-6">
+                  <label class="form-label fw-medium small">Gender</label>
+                  <select class="form-select" id="calGender">
+                    <option value="female">Female</option>
+                    <option value="male">Male</option>
+                  </select>
+                </div>
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-medium small">Activity Level</label>
+                <select class="form-select" id="calActivity">
+                  {% for key, label in activity_labels.items() %}
+                  <option value="{{ key }}">{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-medium small">Goal</label>
+                <select class="form-select" id="calGoal">
+                  <option value="maintain">Maintain Weight</option>
+                  <option value="lose_weight">Lose Weight (–500 kcal)</option>
+                  <option value="gain_weight">Gain Weight (+500 kcal)</option>
+                </select>
+              </div>
+              <button class="btn btn-success w-100 rounded-pill fw-semibold"
+                      onclick="calcCalories()">
+                <i class="bi bi-calculator me-2"></i>Calculate
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="card border-0 nw-card d-none animate-fade-in" id="calorieResult">
+            <div class="card-body p-4">
+              <h5 class="fw-semibold mb-3">Your Daily Calorie Needs</h5>
+              <div class="row g-3 mb-4" id="calorieCards"></div>
+              <h6 class="fw-semibold mb-2">Macro Breakdown</h6>
+              <canvas id="macroDonut" height="200"></canvas>
+              <h6 class="fw-semibold mt-4 mb-2">Meal Distribution</h6>
+              <div id="mealDistribution"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Water Intake Tab ───────────────────────────────────────────── -->
+    <div class="tab-pane fade" id="waterTab">
+      <div class="row g-4">
+        <div class="col-lg-5">
+          <div class="card border-0 nw-card animate-fade-in">
+            <div class="card-body p-4">
+              <h5 class="fw-semibold mb-4">
+                <i class="bi bi-droplet text-info me-2"></i>Water Intake Calculator
+              </h5>
+              <div class="mb-3">
+                <label class="form-label fw-medium small">Weight (kg)</label>
+                <input type="number" class="form-control" id="waterWeight" placeholder="65" />
+              </div>
+              <div class="mb-3">
+                <label class="form-label fw-medium small">Activity Level</label>
+                <select class="form-select" id="waterActivity">
+                  {% for key, label in activity_labels.items() %}
+                  <option value="{{ key }}" {% if key == 'moderate' %}selected{% endif %}>{{ label }}</option>
+                  {% endfor %}
+                </select>
+              </div>
+              <div class="mb-4">
+                <label class="form-label fw-medium small">Climate</label>
+                <select class="form-select" id="waterClimate">
+                  <option value="temperate">Temperate / Moderate</option>
+                  <option value="hot">Hot / Humid (India summers)</option>
+                </select>
+              </div>
+              <button class="btn btn-info w-100 rounded-pill fw-semibold text-white"
+                      onclick="calcWater()">
+                <i class="bi bi-droplet me-2"></i>Calculate Water Intake
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="col-lg-7">
+          <div class="card border-0 nw-card d-none animate-fade-in" id="waterResult">
+            <div class="card-body p-4">
+              <h5 class="fw-semibold mb-3">Your Daily Water Intake</h5>
+              <div class="row g-3 mb-4" id="waterResultCards"></div>
+              <h6 class="fw-semibold mb-2">Hydration Tips</h6>
+              <ul class="list-group list-group-flush" id="waterTips"></ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/calculators.js') }}"></script>
+{% endblock %}

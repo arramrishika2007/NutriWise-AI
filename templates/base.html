@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}{{ app_name }}{% endblock %}</title>
+  <!-- Bootstrap 5.3 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+  <!-- Bootstrap Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet" />
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet" />
+  <!-- Chart.js -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.2/dist/chart.umd.min.js"></script>
+  <!-- App CSS -->
+  <link href="{{ url_for('static', filename='css/app.css') }}" rel="stylesheet" />
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<!-- ── Navigation ─────────────────────────────────────────────────────── -->
+<nav class="navbar navbar-expand-lg nw-navbar sticky-top" id="mainNav">
+  <div class="container-xl">
+    <!-- Brand -->
+    <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="{{ url_for('index') }}">
+      <span class="nw-logo-icon">🥗</span>
+      <span class="nw-brand-text">NutriWise <span class="text-success">AI</span></span>
+    </a>
+
+    <!-- Mobile toggler -->
+    <button class="navbar-toggler border-0" type="button" data-bs-toggle="collapse"
+            data-bs-target="#navbarMain" aria-label="Toggle navigation">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="navbarMain">
+      <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4 gap-lg-1">
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'index' %}active{% endif %}"
+             href="{{ url_for('index') }}">
+            <i class="bi bi-speedometer2 me-1"></i>Dashboard
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'chat_page' %}active{% endif %}"
+             href="{{ url_for('chat_page') }}">
+            <i class="bi bi-chat-dots me-1"></i>AI Chat
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'meal_planner_page' %}active{% endif %}"
+             href="{{ url_for('meal_planner_page') }}">
+            <i class="bi bi-calendar-week me-1"></i>Meal Planner
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'calculators_page' %}active{% endif %}"
+             href="{{ url_for('calculators_page') }}">
+            <i class="bi bi-calculator me-1"></i>Calculators
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'family_page' %}active{% endif %}"
+             href="{{ url_for('family_page') }}">
+            <i class="bi bi-people me-1"></i>Family
+          </a>
+        </li>
+        <li class="nav-item">
+          <a class="nav-link {% if request.endpoint == 'substitutions_page' %}active{% endif %}"
+             href="{{ url_for('substitutions_page') }}">
+            <i class="bi bi-arrow-left-right me-1"></i>Substitutions
+          </a>
+        </li>
+      </ul>
+
+      <!-- Dark mode toggle + model badge -->
+      <div class="d-flex align-items-center gap-3">
+        <span class="badge bg-success-subtle text-success border border-success-subtle nw-model-badge d-none d-lg-inline-flex">
+          <i class="bi bi-cpu me-1"></i>
+          <span id="modelBadge">Granite</span>
+        </span>
+        <button class="btn btn-sm btn-outline-secondary rounded-pill" id="themeToggle"
+                title="Toggle dark/light mode">
+          <i class="bi bi-moon-stars-fill" id="themeIcon"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+</nav>
+
+<!-- ── Flash Messages ─────────────────────────────────────────────────── -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+  {% if messages %}
+    <div class="container-xl mt-3">
+      {% for category, message in messages %}
+        <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+      {% endfor %}
+    </div>
+  {% endif %}
+{% endwith %}
+
+<!-- ── Page Content ───────────────────────────────────────────────────── -->
+<main class="nw-main">
+  {% block content %}{% endblock %}
+</main>
+
+<!-- ── Footer ─────────────────────────────────────────────────────────── -->
+<footer class="nw-footer mt-auto py-4">
+  <div class="container-xl">
+    <div class="row align-items-center g-3">
+      <div class="col-md-6 text-center text-md-start">
+        <span class="fw-semibold">🥗 NutriWise AI</span>
+        <span class="text-muted ms-2 small">Powered by IBM Granite on watsonx.ai</span>
+      </div>
+      <div class="col-md-6 text-center text-md-end">
+        <span class="text-muted small">
+          ⚠️ For informational purposes only. Consult a registered dietitian for medical advice.
+        </span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<!-- App JS -->
+<script src="{{ url_for('static', filename='js/app.js') }}"></script>
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

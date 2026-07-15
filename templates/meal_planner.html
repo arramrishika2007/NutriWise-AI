@@ -1,0 +1,182 @@
+{% extends "base.html" %}
+{% block title %}Meal Planner – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+  <div class="d-flex align-items-center justify-content-between mb-4 animate-fade-in">
+    <div>
+      <h2 class="fw-bold mb-1">
+        <i class="bi bi-calendar-week text-success me-2"></i>AI Meal Planner
+      </h2>
+      <p class="text-muted mb-0">Generate personalised Indian meal plans powered by IBM Granite AI</p>
+    </div>
+  </div>
+
+  <div class="row g-4">
+
+    <!-- ── Plan Generator Form ──────────────────────────────────────────── -->
+    <div class="col-lg-4">
+      <div class="card border-0 nw-card animate-fade-in" style="--delay:.05s">
+        <div class="card-body p-4">
+          <h5 class="fw-semibold mb-4">
+            <i class="bi bi-sliders text-success me-2"></i>Customise Your Plan
+          </h5>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium small">Family Member</label>
+            <select class="form-select" id="planMember">
+              <option value="">General Plan</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium small">Plan Duration</label>
+            <div class="btn-group w-100" role="group" id="planTypeGroup">
+              <input type="radio" class="btn-check" name="planType" id="planDaily" value="daily" />
+              <label class="btn btn-outline-success" for="planDaily">
+                <i class="bi bi-sun me-1"></i>Daily
+              </label>
+              <input type="radio" class="btn-check" name="planType" id="planWeekly" value="weekly" checked />
+              <label class="btn btn-outline-success" for="planWeekly">
+                <i class="bi bi-calendar-week me-1"></i>Weekly
+              </label>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium small">Diet Type</label>
+            <select class="form-select" id="dietType">
+              <option value="vegetarian">🌿 Vegetarian</option>
+              <option value="non-vegetarian">🍗 Non-Vegetarian</option>
+              <option value="vegan">🌱 Vegan</option>
+              <option value="jain">🪷 Jain</option>
+              <option value="eggetarian">🥚 Eggetarian</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium small">Health Goal</label>
+            <select class="form-select" id="dietGoal">
+              <option value="balanced">⚖️ Balanced / Maintain</option>
+              <option value="weight_loss">📉 Weight Loss</option>
+              <option value="weight_gain">📈 Weight Gain / Muscle</option>
+              <option value="diabetes">💊 Diabetes Management</option>
+              <option value="hypertension">🫀 Hypertension</option>
+              <option value="pcos">🌸 PCOS</option>
+              <option value="heart_health">❤️ Heart Health</option>
+              <option value="high_protein">💪 High Protein</option>
+              <option value="immunity_boost">🛡️ Immunity Boost</option>
+            </select>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium small">Target Calories (optional)</label>
+            <div class="input-group">
+              <input type="number" class="form-control" id="planCalories"
+                     placeholder="e.g. 1800" min="1000" max="4000" />
+              <span class="input-group-text">kcal</span>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label class="form-label fw-medium small">Food Allergies / Intolerances</label>
+            <input type="text" class="form-control" id="planAllergies"
+                   placeholder="e.g. peanuts, lactose, gluten" />
+          </div>
+
+          <div class="mb-4">
+            <label class="form-label fw-medium small">Health Conditions</label>
+            <input type="text" class="form-control" id="planConditions"
+                   placeholder="e.g. thyroid, IBS, anemia" />
+          </div>
+
+          <button class="btn btn-success w-100 rounded-pill py-2 fw-semibold"
+                  id="generateBtn" onclick="generateMealPlan()">
+            <i class="bi bi-magic me-2"></i>Generate Meal Plan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Generated Plan ──────────────────────────────────────────────── -->
+    <div class="col-lg-8">
+      <div class="card border-0 nw-card h-100 animate-fade-in" style="--delay:.1s">
+        <div class="card-header bg-transparent border-0 pt-4 px-4 pb-0">
+          <div class="d-flex justify-content-between align-items-center">
+            <h5 class="fw-semibold mb-0" id="planTitle">
+              <i class="bi bi-calendar-check text-success me-2"></i>Your Meal Plan
+            </h5>
+            <div class="d-flex gap-2" id="planActions" style="display:none!important">
+              <button class="btn btn-sm btn-outline-success rounded-pill d-none" id="downloadPdfBtn"
+                      onclick="downloadPlanPDF()">
+                <i class="bi bi-file-earmark-pdf me-1"></i>PDF
+              </button>
+              <button class="btn btn-sm btn-outline-secondary rounded-pill d-none" id="copyPlanBtn"
+                      onclick="copyPlan()">
+                <i class="bi bi-clipboard me-1"></i>Copy
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="card-body p-4" id="mealPlanContainer">
+          <!-- Empty state -->
+          <div class="nw-empty-state text-center py-5" id="planEmptyState">
+            <div class="nw-empty-icon mb-3">🍱</div>
+            <h5 class="fw-semibold text-muted">No meal plan yet</h5>
+            <p class="text-muted small">Customise your preferences on the left and click
+              <strong>Generate Meal Plan</strong> to get a personalised Indian meal plan.</p>
+          </div>
+
+          <!-- Loading spinner -->
+          <div class="text-center py-5 d-none" id="planLoading">
+            <div class="nw-ai-spinner mb-3">
+              <div class="spinner-border text-success" role="status" style="width:3rem;height:3rem;">
+                <span class="visually-hidden">Generating…</span>
+              </div>
+              <div class="nw-spinner-icon">🤖</div>
+            </div>
+            <h5 class="fw-semibold text-success">Generating your meal plan…</h5>
+            <p class="text-muted small">IBM Granite AI is crafting your personalised plan. This may take a moment.</p>
+          </div>
+
+          <!-- Plan content -->
+          <div class="d-none nw-markdown-content" id="planContent"></div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ── Sample Meal Templates ────────────────────────────────────────── -->
+  <div class="row g-3 mt-2">
+    <div class="col-12">
+      <h5 class="fw-semibold mb-3 animate-fade-in" style="--delay:.2s">
+        <i class="bi bi-bookmark-star text-warning me-2"></i>Popular Meal Templates
+      </h5>
+    </div>
+    {% set templates = [
+      ("📉", "text-danger", "bg-danger-subtle", "Weight Loss Veg", "vegetarian", "weight_loss", "1400"),
+      ("💪", "text-primary", "bg-primary-subtle", "High Protein Non-Veg", "non-vegetarian", "high_protein", "2000"),
+      ("💊", "text-warning", "bg-warning-subtle", "Diabetic Friendly", "vegetarian", "diabetes", "1600"),
+      ("🫀", "text-pink", "bg-pink-subtle", "Heart Healthy", "vegetarian", "heart_health", "1800"),
+      ("🌸", "text-purple", "bg-purple-subtle", "PCOS Balance", "vegetarian", "pcos", "1700"),
+      ("🌱", "text-success", "bg-success-subtle", "Vegan Power", "vegan", "balanced", "2000"),
+    ] %}
+    {% for icon, color, bg, name, diet, goal, cal in templates %}
+    <div class="col-md-4 col-lg-2 animate-fade-in" style="--delay:{{ loop.index * 0.05 + 0.25 }}s">
+      <button class="btn nw-template-btn w-100 h-100 p-3 border-0 {{ bg }}"
+              onclick="loadTemplate('{{ diet }}','{{ goal }}','{{ cal }}')">
+        <div class="fs-3 mb-1">{{ icon }}</div>
+        <div class="small fw-semibold {{ color }}">{{ name }}</div>
+        <div class="text-muted" style="font-size:.75rem">{{ cal }} kcal</div>
+      </button>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/meal_planner.js') }}"></script>
+{% endblock %}

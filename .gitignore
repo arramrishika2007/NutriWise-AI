@@ -1,0 +1,15 @@
+# Git ignore for NutriWise AI
+.env
+__pycache__/
+*.py[cod]
+*.pyo
+venv/
+.venv/
+*.egg-info/
+dist/
+build/
+.DS_Store
+*.log
+instance/
+.pytest_cache/
+.coverage

@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% block title %}Food Substitutions – {{ app_name }}{% endblock %}
+
+{% block content %}
+<div class="container-xl py-4">
+
+  <div class="mb-4 animate-fade-in">
+    <h2 class="fw-bold mb-1">
+      <i class="bi bi-arrow-left-right text-success me-2"></i>Healthy Food Substitutions
+    </h2>
+    <p class="text-muted mb-0">Find healthier Indian alternatives to common ingredients</p>
+  </div>
+
+  <div class="row g-4">
+    <!-- ── Search ─────────────────────────────────────────────────────── -->
+    <div class="col-lg-5">
+      <div class="card border-0 nw-card animate-fade-in">
+        <div class="card-body p-4">
+          <h5 class="fw-semibold mb-4">
+            <i class="bi bi-search text-success me-2"></i>Find a Substitution
+          </h5>
+          <div class="mb-3">
+            <label class="form-label fw-medium small">What ingredient do you want to replace?</label>
+            <div class="input-group">
+              <input type="text" class="form-control" id="subsFoodInput"
+                     placeholder="e.g. white rice, butter, sugar..."
+                     onkeyup="if(event.key==='Enter') findSubstitutions()" />
+              <button class="btn btn-success" onclick="findSubstitutions()">
+                <i class="bi bi-search"></i>
+              </button>
+            </div>
+          </div>
+          <!-- Popular items -->
+          <div class="mb-4">
+            <p class="small text-muted mb-2">Popular searches:</p>
+            <div class="d-flex flex-wrap gap-2">
+              {% for item in ["White rice", "Butter", "Sugar", "Maida", "White bread",
+                              "Full fat milk", "Fried snacks", "Salt"] %}
+              <button class="btn btn-sm btn-outline-secondary rounded-pill"
+                      onclick="quickSub('{{ item }}')">{{ item }}</button>
+              {% endfor %}
+            </div>
+          </div>
+          <!-- AI insight -->
+          <div class="card bg-success-subtle border-0 p-3" id="aiInsightBox" style="display:none">
+            <h6 class="small fw-semibold text-success-emphasis mb-2">
+              <i class="bi bi-cpu me-1"></i>AI Insight
+            </h6>
+            <p class="small text-success-emphasis mb-0" id="aiInsightText"></p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Results ────────────────────────────────────────────────────── -->
+    <div class="col-lg-7">
+      <!-- Empty State -->
+      <div class="card border-0 nw-card text-center py-5 animate-fade-in" id="subsEmpty" style="--delay:.1s">
+        <div class="card-body">
+          <div class="nw-empty-icon mb-3">🔄</div>
+          <h5 class="fw-semibold text-muted">Find a substitution</h5>
+          <p class="text-muted small">Type an ingredient above or choose from the popular searches.</p>
+        </div>
+      </div>
+
+      <!-- Results -->
+      <div class="d-none" id="subsResults">
+        <h5 class="fw-semibold mb-3" id="subsTitle">Substitutions for…</h5>
+        <div class="row g-3" id="subsGrid"></div>
+      </div>
+    </div>
+
+    <!-- ── Common Substitution Table ──────────────────────────────────── -->
+    <div class="col-12 animate-fade-in" style="--delay:.2s">
+      <div class="card border-0 nw-card">
+        <div class="card-body p-4">
+          <h5 class="fw-semibold mb-4">
+            <i class="bi bi-table text-primary me-2"></i>Quick Reference Guide
+          </h5>
+          <div class="table-responsive">
+            <table class="table table-hover nw-table">
+              <thead>
+                <tr>
+                  <th>Ingredient</th>
+                  <th>Healthy Substitute</th>
+                  <th>Benefit</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% set ref_table = [
+                  ("White Rice 🍚", "Brown Rice / Millets", "Lower GI, more fibre"),
+                  ("Maida (APF) 🍞", "Whole Wheat Atta", "Higher fibre, B vitamins"),
+                  ("White Sugar 🍬", "Jaggery / Stevia", "Lower GI, trace minerals"),
+                  ("Butter 🧈", "Ghee (small qty) / Avocado", "Better fat profile"),
+                  ("Cream 🥛", "Thick Curd / Cashew paste", "Lower saturated fat"),
+                  ("Salt 🧂", "Rock salt / Herbs & spices", "Lower sodium"),
+                  ("Fried Chips 🥔", "Roasted Makhana / Chana", "High protein, low fat"),
+                  ("Soda / Cola 🥤", "Coconut water / Nimbu pani", "Natural electrolytes"),
+                  ("Chocolate 🍫", "Dark chocolate (70%+) / Dates", "Antioxidants"),
+                  ("Pasta (refined) 🍝", "Whole wheat pasta / Quinoa", "More fibre & protein"),
+                ] %}
+                {% for orig, sub, benefit in ref_table %}
+                <tr>
+                  <td>{{ orig }}</td>
+                  <td class="text-success fw-medium">{{ sub }}</td>
+                  <td><small class="text-muted">{{ benefit }}</small></td>
+                  <td>
+                    <button class="btn btn-xs btn-outline-success rounded-pill"
+                            onclick="quickSub('{{ orig.split(' ')[0] }}')">
+                      <i class="bi bi-info-circle"></i>
+                    </button>
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script src="{{ url_for('static', filename='js/substitutions.js') }}"></script>
+{% endblock %}
